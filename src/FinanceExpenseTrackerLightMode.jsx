@@ -13,6 +13,7 @@ import { toast } from './components/ui/toast/index.js';
 import { confirm } from './components/ui/confirmation/index.js';
 
 import { 
+  Briefcase, Car, Film, GraduationCap, Users,
   Coins, Bell, ChevronDown, Wallet, Leaf, ArrowDownLeft, ArrowUpRight, Search, Plus, Upload, Download, FileText, Pencil, Trash2, Edit2, Repeat, Check, X, SearchX, LayoutDashboard, CreditCard, TrendingUp, TrendingDown, CalendarClock, Info, Utensils, Coffee, Heart, Wifi, ShoppingBag, Home as HomeIcon, Building2, Palette, Store, Award 
 } from 'lucide-react';
 
@@ -103,6 +104,11 @@ const getDaysRemainingText = (targetDateStr, todayStr) => {
 
 const getExpenseCategoryIcon = (category) => {
   const cat = (category || '').toLowerCase();
+  if (cat.includes('transport')) return <Car className="w-5 h-5"/>;
+  if (cat.includes('educat')) return <GraduationCap className="w-5 h-5"/>;
+  if (cat.includes('entertain')) return <Film className="w-5 h-5"/>;
+  if (cat.includes('family')) return <Users className="w-5 h-5"/>;
+  if (cat.includes('work') || cat.includes('professional')) return <Briefcase className="w-5 h-5"/>;
   if (cat.includes('food') || cat.includes('grocer') || cat.includes('dining') || cat.includes('meal')) return <Utensils className="w-5 h-5"/>;
   if (cat.includes('coffee') || cat.includes('pastry') || cat.includes('cafe')) return <Coffee className="w-5 h-5"/>;
   if (cat.includes('util') || cat.includes('internet') || cat.includes('electric') || cat.includes('water')) return <Wifi className="w-5 h-5"/>;
@@ -706,7 +712,7 @@ export default function FinanceExpenseTrackerLightMode({ setActiveTab, initialTa
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="text-sm font-semibold text-slate-900 truncate">{tx.title}</span>
-                        <span className="text-xs font-normal text-slate-500 truncate">{tx.category} • {tx.date}</span>
+                        <span className="text-xs font-normal text-slate-500 truncate">{getExpenseCategoryLabel(tx.category, t)} • {tx.date}</span>
                       </div>
                     </div>
                     <span className={`text-sm font-bold ${tx.type === 'income' ? 'text-emerald-600' : 'text-slate-900'}`}>
@@ -904,7 +910,7 @@ export default function FinanceExpenseTrackerLightMode({ setActiveTab, initialTa
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="text-sm font-semibold text-slate-900 truncate">{tx.title}</span>
-                        <span className="text-xs font-normal text-slate-500 truncate">{tx.category} • {tx.date}</span>
+                        <span className="text-xs font-normal text-slate-500 truncate">{getExpenseCategoryLabel(tx.category, t)} • {tx.date}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
