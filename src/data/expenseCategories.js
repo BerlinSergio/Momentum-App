@@ -102,7 +102,7 @@ export const calculateExpenseCategoryTotals = (transactions = [], category) => {
   const totals = {};
   filterExpenseTransactionsByCategory(transactions, category).forEach((transaction) => {
     if (getExpenseCategoryId(transaction.category) !== getExpenseCategoryId(category)) return;
-    const currency = transaction.currency || 'AFN';
+    const currency = transaction.currency || 'USD';
     totals[currency] = (totals[currency] || 0) + (Number(transaction.amount) || 0);
   });
   return totals;
