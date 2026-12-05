@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
@@ -66,6 +67,7 @@ export default function SpendingCategoriesSection({
   onViewDetails,
   isDark = false,
 }) {
+  const { t } = useTranslation();
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [draggedId, setDraggedId] = useState(null);
   const categories = useMemo(() => getOrderedExpenseCategories(order), [order]);
@@ -99,8 +101,7 @@ export default function SpendingCategoriesSection({
     <section aria-labelledby="finance-spending-categories-heading" className="space-y-2">
       <div className="flex items-center justify-between gap-3 px-5">
         <h2 id="finance-spending-categories-heading" className={`text-xs font-semibold uppercase tracking-wider ${heading}`}>
-          {typeof window !== 'undefined' ? undefined : null}
-          Spending Categories
+          {t('finance.spendingCategories', 'Spending Categories')}
         </h2>
         <div className="flex items-center gap-3">
           <button
@@ -109,14 +110,14 @@ export default function SpendingCategoriesSection({
             className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            Customize
+            {t('finance.manageCategories', 'Customize')}
           </button>
           <button
             type="button"
             onClick={onViewDetails}
             className="text-xs font-bold text-primary hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded"
           >
-            View Details →
+            {t('finance.viewDetails', 'View Details →')}
           </button>
         </div>
       </div>
@@ -130,14 +131,14 @@ export default function SpendingCategoriesSection({
               key={category.id}
               type="button"
               onClick={() => onSelectCategory?.(category.name)}
-              aria-label={`View ${category.name} expenses`}
+              aria-label={t('finance.viewCategoryExpenses', { category: getExpenseCategoryLabel(category.id, t), defaultValue: `View ${category.name} expenses` })}
               className={`flex min-h-[120px] w-32 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border p-3 text-center transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${cardSurface}`}
             >
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${ICON_TONES[category.id] || 'bg-slate-500/10 text-slate-500'}`}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className={`max-w-[105px] truncate text-xs font-medium ${textMuted}`}>
-                {getExpenseCategoryLabel(category.id, (key, fallback) => fallback)}
+                {getExpenseCategoryLabel(category.id, t)}
               </span>
               <StackedCurrencyDisplay
                 grouped={totals}
@@ -167,15 +168,15 @@ export default function SpendingCategoriesSection({
           >
             <header className="flex items-start justify-between gap-3 border-b border-current/10 p-5">
               <div>
-                <h3 id="expense-category-order-title" className="text-base font-bold">Customize category order</h3>
+                <h3 id="expense-category-order-title" className="text-base font-bold">{t('finance.categoryOrderTitle', 'Customize category order')}</h3>
                 <p className={`mt-1 text-xs leading-relaxed ${textMuted}`}>
-                  Move your most-used categories to the top. Drag a row or use the arrow buttons.
+                  {t('finance.categoryOrderDescription', 'Move your most-used categories to the top. Drag a row or use the arrow buttons.')}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsManagerOpen(false)}
-                aria-label="Close category order settings"
+                aria-label={t('finance.closeCategoryOrder', 'Close category order settings')}
                 className="rounded-xl p-2 hover:bg-current/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
               >
                 <X className="h-4 w-4" />
@@ -199,7 +200,7 @@ export default function SpendingCategoriesSection({
                 >
                   <GripVertical className={`h-4 w-4 shrink-0 ${textMuted}`} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                    {getExpenseCategoryLabel(category.id, (key, fallback) => fallback)}
+                    {getExpenseCategoryLabel(category.id, t)}
                   </span>
                   <span className={`text-xs tabular-nums ${textMuted}`}>{index + 1}</span>
                   <button
@@ -207,7 +208,7 @@ export default function SpendingCategoriesSection({
                     onClick={() => moveCategory(category.id, -1)}
                     disabled={index === 0}
                     aria-label={`Move ${category.name} up`}
-                    title="Move up"
+                    title={t('finance.moveUp', 'Move up')}
                     className="rounded-lg p-1.5 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-25"
                   >
                     <ArrowUp className="h-4 w-4" />
@@ -217,7 +218,7 @@ export default function SpendingCategoriesSection({
                     onClick={() => moveCategory(category.id, 1)}
                     disabled={index === categories.length - 1}
                     aria-label={`Move ${category.name} down`}
-                    title="Move down"
+                    title={t('finance.moveDown', 'Move down')}
                     className="rounded-lg p-1.5 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-25"
                   >
                     <ArrowDown className="h-4 w-4" />
@@ -233,14 +234,14 @@ export default function SpendingCategoriesSection({
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${isDark ? 'text-slate-300 hover:bg-white/10' : 'text-slate-600 hover:bg-slate-100'}`}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset order
+                {t('finance.resetOrder', 'Reset order')}
               </button>
               <button
                 type="button"
                 onClick={() => setIsManagerOpen(false)}
                 className="rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-primary/20 hover:opacity-90"
               >
-                Done
+                {t('finance.done', 'Done')}
               </button>
             </footer>
           </section>
