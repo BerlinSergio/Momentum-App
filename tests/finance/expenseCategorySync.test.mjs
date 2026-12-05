@@ -57,6 +57,13 @@ test('category totals sum values by currency without mixing currencies or transa
   assert.deepEqual(calculateExpenseCategoryTotals(sampleTransactions, 'food'), { AFN: 100 });
 });
 
+test('category totals keep the Finance store USD fallback for legacy entries without currency', () => {
+  assert.deepEqual(
+    calculateExpenseCategoryTotals([{ type: 'expense', category: 'Other', amount: 5 }], 'other'),
+    { USD: 5 },
+  );
+});
+
 test('ordering removes invalid/duplicate IDs and appends categories introduced later', () => {
   const ordered = getOrderedExpenseCategories(['transport', 'food', 'food', 'unknown']);
   assert.equal(ordered[0].id, 'transport');
