@@ -5,6 +5,8 @@ import { useFinanceStore, formatSingleCurrency, calculateGroupedTotals } from '.
 import { useNavigationStore } from './store/useNavigationStore';
 import { useNotificationStore } from './store/useNotificationStore';
 import { useAppTime } from './hooks/useAppTime';
+import SpendingCategoriesSection from './components/finance/SpendingCategoriesSection.jsx';
+import { EXPENSE_CATEGORIES, getExpenseCategoryId, getExpenseCategoryLabel } from './data/expenseCategories.js';
 import StackedCurrencyDisplay from './components/StackedCurrencyDisplay';
 import UserAvatar from './components/UserAvatar';
 import { toast } from './components/ui/toast/index.js';
@@ -43,35 +45,13 @@ const getCurrentMonthOptions = (date = new Date(), timeZone) => {
   return { options, map };
 };
 
-const CATEGORY_OPTIONS = [
-  'All Categories',
-  'Food & Dining',
-  'Housing',
-  'Utilities',
-  'Shopping',
-  'Halal & Charity',
-  'Wellness',
-  'Salary',
-  'Freelance',
-  'Business',
-  'Investments',
-  'Gifts',
-];
+const CATEGORY_OPTIONS = ['All Categories', ...EXPENSE_CATEGORIES.map(({ name }) => name)];
 
 const SORT_OPTIONS = [
   'Date',
   'Date (Oldest)',
   'Amount: High to Low',
   'Amount: Low to High',
-];
-
-const SPENDING_CATEGORIES = [
-  { id: 'housing', filterKey: 'Housing', label: 'Housing', icon: HomeIcon, lightIconColor: 'text-slate-600', darkIconColor: 'text-slate-300' },
-  { id: 'food', filterKey: 'Food & Dining', label: 'Food & Dining', icon: Utensils, lightIconColor: 'text-slate-600', darkIconColor: 'text-slate-300' },
-  { id: 'shopping', filterKey: 'Shopping', label: 'Shopping', icon: ShoppingBag, lightIconColor: 'text-slate-600', darkIconColor: 'text-slate-300' },
-  { id: 'wellness', filterKey: 'Wellness', label: 'Wellness', icon: Heart, lightIconColor: 'text-rose-500', darkIconColor: 'text-rose-400' },
-  { id: 'charity', filterKey: 'Halal & Charity', label: 'Sadaqah', icon: Leaf, lightIconColor: 'text-emerald-600', darkIconColor: 'text-emerald-400' },
-  { id: 'utilities', filterKey: 'Utilities', label: 'Utilities', icon: Wifi, lightIconColor: 'text-teal-600', darkIconColor: 'text-teal-400' },
 ];
 
 const INCOME_CATEGORIES = ['All Sources', 'Salary', 'Freelance', 'Business', 'Bonus', 'Other'];
@@ -186,7 +166,7 @@ export default function FinanceExpenseTrackerLightMode({ setActiveTab, initialTa
   const [budgetFormAFN, setBudgetFormAFN] = useState('');
   const [budgetFormUSD, setBudgetFormUSD] = useState('');
 
-  const { accounts, transactions, incomes, monthlyBudgetCap, updateBudgetCap, deleteTransaction, deleteIncome, setEditingIncome, setEditingTransaction, _hasHydrated } = useFinanceStore();
+  const { accounts, transactions, incomes, monthlyBudgetCap, updateBudgetCap, deleteTransaction, deleteIncome, setEditingIncome, setEditingTransaction, spendingCategoryOrder, setSpendingCategoryOrder, _hasHydrated } = useFinanceStore();
 
   const todayStr = currentDateKey;
   const currentPeriodKey = MONTH_MAP[selectedMonth] || MONTH_MAP[CURRENT_MONTH_LABEL];
@@ -283,18 +263,12 @@ export default function FinanceExpenseTrackerLightMode({ setActiveTab, initialTa
   const budgetUsedPercent = Math.round(rawBudgetUsedPercent);
   const budgetBarWidth = Math.min(Math.max(0, rawBudgetUsedPercent), 100);
 
-  const getCategorySpent = (filterKey) => {
-    const k = filterKey.toLowerCase();
-    const matching = monthTransactions.filter((tx) => {
-      if (tx.type !== 'expense') return false;
-      const txCat = (tx.category || '').toLowerCase();
-      return txCat === k || txCat.includes(k) || k.includes(txCat);
-    });
-    return calculateGroupedTotals(matching);
-  };
-
   const filteredExpenseTransactions = monthTransactions.filter((tx) => {
     if (tx.type !== 'expense') return false;
+    if (categoryFilter !== 'All Categories') {
+      const categoryId = getExpenseCategoryId(categoryFilter);
+      if (!categoryId || getExpenseCategoryId(tx.category) !== categoryId) return false;
+    }
     if (categoryFilter !== 'All Categories') {
       const cat = (tx.category || '').toLowerCase();
       const filterCat = categoryFilter.toLowerCase();
@@ -702,41 +676,18 @@ export default function FinanceExpenseTrackerLightMode({ setActiveTab, initialTa
               </button>
             </div>
 
-            {/* SPENDING CATEGORIES SECTION */}
-            <div className="flex items-center justify-between px-5 mb-2.5">
-              <span className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('finance.spendingCategories', 'Spending Categories')}</span>
-              <button 
-                type="button" 
-                onClick={() => handleFinanceTabChange('expenses')}
-                className="text-xs font-bold text-primary hover:text-primary active:scale-95 transition-all cursor-pointer select-none"
-              >
-                {t('finance.viewDetails', 'View Details →')}
-              </button>
-            </div>
-              <div className="flex items-center gap-3.5 px-5 overflow-x-auto scrollbar-none pb-2 pt-1">
-                {SPENDING_CATEGORIES.map((cat) => {
-                  const IconComp = cat.icon;
-                  const spent = getCategorySpent(cat.filterKey);
-                  return (
-                    <div 
-                      key={cat.id}
-                      onClick={() => {
-                        setCategoryFilter(cat.filterKey);
-                        handleFinanceTabChange('expenses');
-                      }}
-                      className="w-32 min-h-[120px] rounded-2xl transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer select-none flex flex-col items-center justify-center gap-2 flex-shrink-0 p-3 bg-white/80 backdrop-blur-xl border border-white/50 shadow-lg"
-                    >
-                      <div className={`w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center ${cat.lightIconColor} flex-shrink-0`}>
-                        <IconComp className="w-4 h-4"/>
-                      </div>
-                      <div className="flex flex-col items-center text-center">
-                        <p className="text-xs font-normal text-slate-500 text-center truncate max-w-[100px]">{cat.label}</p>
-                        <StackedCurrencyDisplay grouped={spent} align="center" decimals={0} isDark={false} primaryClass="text-sm font-bold text-slate-900 text-center" secondaryClass="text-[11px] font-medium text-slate-500 text-center" />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+            {/* SPENDING CATEGORIES: same registry as the expense form, with persisted user order */}
+            <SpendingCategoriesSection
+              transactions={monthTransactions}
+              order={spendingCategoryOrder}
+              onOrderChange={setSpendingCategoryOrder}
+              isDark={false}
+              onSelectCategory={(category) => {
+                setCategoryFilter(category);
+                handleFinanceTabChange('expenses');
+              }}
+              onViewDetails={() => handleFinanceTabChange('expenses')}
+            />
 
             {/* RECENT MIXED ACTIVITY */}
             <div className="px-5 space-y-3">
@@ -846,7 +797,7 @@ export default function FinanceExpenseTrackerLightMode({ setActiveTab, initialTa
                     }}
                     className={`px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-sm flex items-center gap-1 active:scale-95 transition-all cursor-pointer select-none pointer-events-auto ${categoryFilter !== 'All Categories' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 shadow-sm'}`}
                   >
-                    <span className="truncate max-w-[110px]">{categoryFilter}</span>
+                    <span className="truncate max-w-[110px]">{getExpenseCategoryLabel(categoryFilter, t)}</span>
                     <ChevronDown className={`w-3 h-3 text-slate-500 transition-transform ${isCategoryOpen ? 'rotate-180' : ''}`}/>
                   </button>
                   {isCategoryOpen && (
@@ -866,7 +817,7 @@ export default function FinanceExpenseTrackerLightMode({ setActiveTab, initialTa
                           }}
                           className={`w-full px-3.5 py-2 text-left text-xs flex items-center justify-between transition-colors cursor-pointer select-none pointer-events-auto ${categoryFilter === cat ? 'text-primary font-bold bg-primary/10' : 'text-slate-700 hover:bg-slate-50 font-medium'}`}
                         >
-                          <span className="truncate">{cat}</span>
+                          <span className="truncate">{getExpenseCategoryLabel(cat, t)}</span>
                           {categoryFilter === cat && <Check className="w-3.5 h-3.5 text-primary flex-shrink-0" />}
                         </button>
                       ))}
