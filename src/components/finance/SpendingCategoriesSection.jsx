@@ -5,7 +5,6 @@ import {
   ArrowUp,
   Briefcase,
   Car,
-  Check,
   Film,
   GraduationCap,
   GripVertical,
@@ -207,7 +206,7 @@ export default function SpendingCategoriesSection({
                     type="button"
                     onClick={() => moveCategory(category.id, -1)}
                     disabled={index === 0}
-                    aria-label={`Move ${category.name} up`}
+                    aria-label={`${t('finance.moveUp', 'Move up')}: ${getExpenseCategoryLabel(category.id, t)}`}
                     title={t('finance.moveUp', 'Move up')}
                     className="rounded-lg p-1.5 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-25"
                   >
@@ -217,7 +216,7 @@ export default function SpendingCategoriesSection({
                     type="button"
                     onClick={() => moveCategory(category.id, 1)}
                     disabled={index === categories.length - 1}
-                    aria-label={`Move ${category.name} down`}
+                    aria-label={`${t('finance.moveDown', 'Move down')}: ${getExpenseCategoryLabel(category.id, t)}`}
                     title={t('finance.moveDown', 'Move down')}
                     className="rounded-lg p-1.5 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-25"
                   >
