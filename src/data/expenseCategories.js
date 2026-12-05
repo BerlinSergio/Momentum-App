@@ -16,7 +16,7 @@ export const EXPENSE_CATEGORIES = [
   { id: 'entertainment', name: 'Entertainment', translationKey: 'entertainment', icon: 'entertainment' },
   { id: 'family', name: 'Family & Care', translationKey: 'family', icon: 'family' },
   { id: 'work', name: 'Work & Professional', translationKey: 'work', icon: 'work' },
-  { id: 'other', name: 'Other', translationKey: 'other', icon: 'other' },
+  { id: 'other', name: 'Other', translationKey: 'other', icon: 'other', colSpan: 'col-span-2' },
 ];
 
 export const DEFAULT_EXPENSE_CATEGORY_ORDER = EXPENSE_CATEGORIES.map(({ id }) => id);
