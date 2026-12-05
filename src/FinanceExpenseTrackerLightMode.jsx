@@ -269,11 +269,6 @@ export default function FinanceExpenseTrackerLightMode({ setActiveTab, initialTa
       const categoryId = getExpenseCategoryId(categoryFilter);
       if (!categoryId || getExpenseCategoryId(tx.category) !== categoryId) return false;
     }
-    if (categoryFilter !== 'All Categories') {
-      const cat = (tx.category || '').toLowerCase();
-      const filterCat = categoryFilter.toLowerCase();
-      if (!cat.includes(filterCat) && !filterCat.includes(cat)) return false;
-    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       const matchTitle = tx.title && tx.title.toLowerCase().includes(q);
