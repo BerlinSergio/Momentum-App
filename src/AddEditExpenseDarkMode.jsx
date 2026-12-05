@@ -7,20 +7,7 @@ import { Coins, ArrowLeft, Check, Calendar } from 'lucide-react';
 import { MomentumDateTimePicker } from './components/ui/picker/index.js';
 import { toast } from './components/ui/toast/index.js';
 import { confirm } from './components/ui/confirmation/index.js';
-
-const EXPENSE_CATEGORIES = [
-  { id: 'food', name: 'Food & Dining', label: 'Food', icon: 'restaurant' },
-  { id: 'transport', name: 'Transportation', label: 'Transport', icon: 'directions_car' },
-  { id: 'shopping', name: 'Shopping', label: 'Shopping', icon: 'shopping_bag' },
-  { id: 'bills', name: 'Bills & Utilities', label: 'Bills', icon: 'receipt_long' },
-  { id: 'rent', name: 'Rent & Housing', label: 'Rent', icon: 'home' },
-  { id: 'health', name: 'Health & Fitness', label: 'Health', icon: 'ecg_heart' },
-  { id: 'education', name: 'Education', label: 'Education', icon: 'school' },
-  { id: 'entertainment', name: 'Entertainment', label: 'Entertain', icon: 'movie' },
-  { id: 'family', name: 'Family & Care', label: 'Family', icon: 'group' },
-  { id: 'work', name: 'Work & Professional', label: 'Work', icon: 'business_center' },
-  { id: 'other', name: 'Other', label: 'Other', icon: 'more_horiz', colSpan: 'col-span-2' },
-];
+import { EXPENSE_CATEGORIES, getExpenseCategoryId, getExpenseCategoryName, getExpenseCategoryLabel } from './data/expenseCategories.js';
 
 const INCOME_CATEGORIES = [
   { id: 'salary', name: 'Salary', label: 'Salary', icon: 'payments' },
@@ -47,7 +34,13 @@ export default function AddEditExpenseDarkMode({ setActiveTab, goBack }) {
   const [transactionType, setTransactionType] = useState(() => editingTransaction?.type || pendingTransactionType || 'expense');
   const [amount, setAmount] = useState(() => (editingTransaction ? String(editingTransaction.amount) : ''));
   const [selectedCurrency, setSelectedCurrency] = useState(() => editingTransaction?.currency || 'AFN');
-  const [selectedCategory, setSelectedCategory] = useState(() => editingTransaction?.category || (pendingTransactionType === 'income' ? 'Salary' : 'Food & Dining'));
+  const [selectedCategory, setSelectedCategory] = useState(() => {
+    const savedCategory = editingTransaction?.category;
+    if (editingTransaction && (editingTransaction.type === 'expense' || !editingTransaction.type)) {
+      return getExpenseCategoryName(savedCategory) || savedCategory || 'Food & Dining';
+    }
+    return savedCategory || (pendingTransactionType === 'income' ? 'Salary' : 'Food & Dining');
+  });
   const [note, setNote] = useState(() => editingTransaction?.note || editingTransaction?.notes || editingTransaction?.title || '');
   
   const [dateTime, setDateTime] = useState(() => {
@@ -157,7 +150,7 @@ export default function AddEditExpenseDarkMode({ setActiveTab, goBack }) {
         title,
         amount: numericAmount,
         type: transactionType,
-        category: selectedCategory,
+        category: transactionType === 'expense' ? (getExpenseCategoryName(selectedCategory) || selectedCategory) : selectedCategory,
         currency: selectedCurrency,
         date: selectedDate,
         note: note.trim(),
@@ -170,7 +163,7 @@ export default function AddEditExpenseDarkMode({ setActiveTab, goBack }) {
         title,
         amount: numericAmount,
         type: transactionType,
-        category: selectedCategory,
+        category: transactionType === 'expense' ? (getExpenseCategoryName(selectedCategory) || selectedCategory) : selectedCategory,
         currency: selectedCurrency,
         date: selectedDate,
         note: note.trim(),
@@ -189,8 +182,20 @@ export default function AddEditExpenseDarkMode({ setActiveTab, goBack }) {
     }
   };
 
+  const categoryChanged = editingTransaction
+    ? (editingTransaction.type === 'expense' || transactionType === 'expense'
+        ? getExpenseCategoryId(selectedCategory) !== getExpenseCategoryId(editingTransaction.category)
+        : selectedCategory !== (editingTransaction.category || ''))
+    : false;
   const isDirty = editingTransaction
-    ? (parseFloat(amount) !== Number(editingTransaction.amount) || note !== (editingTransaction.note || editingTransaction.notes || ''))
+    ? (
+        parseFloat(amount) !== Number(editingTransaction.amount) ||
+        note !== (editingTransaction.note || editingTransaction.notes || '') ||
+        transactionType !== (editingTransaction.type || 'expense') ||
+        selectedCurrency !== (editingTransaction.currency || 'AFN') ||
+        categoryChanged ||
+        dateTime.split('T')[0] !== String(editingTransaction.date || '').split('T')[0]
+      )
     : (Boolean(parseFloat(amount) > 0) || (note && note.trim() !== ''));
 
   const handleCancelOrDiscard = async () => {
@@ -351,7 +356,7 @@ export default function AddEditExpenseDarkMode({ setActiveTab, goBack }) {
                     <h2 className="text-sm font-bold text-white tracking-tight">{t('finance.category', 'Category')}</h2>
                     <p className="text-xs text-slate-400">{t('finance.classifyEntry', 'Classify this entry')}</p>
                   </div>
-                  <span className="text-xs text-primary font-semibold">{selectedCategory}</span>
+                  <span className="text-xs text-primary font-semibold">{transactionType === 'expense' ? getExpenseCategoryLabel(selectedCategory, t) : selectedCategory}</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
                   {categories.map((cat) => {
@@ -365,7 +370,7 @@ export default function AddEditExpenseDarkMode({ setActiveTab, goBack }) {
                         }`}
                         type="button"
                       >
-                        <span className="truncate">{cat.label}</span>
+                        <span className="truncate">{transactionType === 'expense' ? getExpenseCategoryLabel(cat.id, t) : cat.label}</span>
                         {isSelected && <Check className="w-3.5 h-3.5 ml-auto shrink-0" />}
                       </button>
                     );

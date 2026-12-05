@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
 import { getLocalDateKey } from '../utils/timeService.js';
 import { createIndexedDbStorage } from '../storage/index.js';
+import { sanitizeExpenseCategoryOrder } from '../data/expenseCategories.js';
 
 export const CURRENCY_SYMBOLS = {
   USD: '$',
@@ -465,6 +466,7 @@ const getInitialFinanceState = () => ({
   monthlyBudgetCap: { AFN: 0, USD: 0 },
   savingsTarget: null,
   pendingTransactionType: 'expense',
+  spendingCategoryOrder: [],
   _hasHydrated: false,
 });
 
@@ -528,6 +530,7 @@ export const useFinanceStore = create(
       setPendingTransactionType: (type) => set({ pendingTransactionType: type }),
       setEditingIncome: (income) => set({ editingIncome: income }),
       setEditingTransaction: (transaction) => set({ editingTransaction: transaction }),
+      setSpendingCategoryOrder: (order) => set({ spendingCategoryOrder: sanitizeExpenseCategoryOrder(order) }),
       setMonthlyBudgetCap: (cap) =>
         set((state) => {
           const nextCap = { ...(state.monthlyBudgetCap || initialMonthlyBudgetCap), ...cap };

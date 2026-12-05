@@ -434,16 +434,20 @@
     "deleteConfirm": "Delete this transaction?",
     "categories": {
       "food": "Food & Dining",
-      "transport": "Transport",
+      "transport": "Transportation",
       "shopping": "Shopping",
       "utilities": "Bills & Utilities",
       "housing": "Rent & Housing",
-      "health": "Healthcare",
+      "health": "Health & Fitness",
       "education": "Education",
       "salary": "Salary",
       "business": "Business",
       "gift": "Gift / Charity",
-      "other": "Other"
+      "other": "Other",
+      "charity": "Sadaqah",
+      "entertainment": "Entertainment",
+      "family": "Family & Care",
+      "work": "Work & Professional"
     },
     "expenseTracker": "Expense Tracker",
     "incomeTracker": "Income Management",
@@ -547,7 +551,17 @@
     "recentActivity": "Recent Activity",
     "allStreamsUpToDate": "All incoming streams up to date",
     "noIncomeFound": "No Income Streams Found",
-    "incomeDeposit": "Income Stream"
+    "incomeDeposit": "Income Stream",
+    "allCategories": "All Categories",
+    "manageCategories": "Customize",
+    "categoryOrderTitle": "Customize category order",
+    "categoryOrderDescription": "Move your most-used categories to the top. The dashboard and expense filters will use this order.",
+    "viewCategoryExpenses": "View {{category}} expenses",
+    "closeCategoryOrder": "Close category order settings",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "resetOrder": "Reset order",
+    "done": "Done"
   },
   "notes": {
     "title": "Notes",
